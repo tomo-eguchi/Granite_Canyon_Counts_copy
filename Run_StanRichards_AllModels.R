@@ -36,16 +36,18 @@ Run.date <- Sys.Date()
 # for the 2021/2022 season. These data were extracted using Extract_Data_All_v2.Rmd
 # Data prior to the 2009/2010 season are in Laake's ERAnalayis package. 
 years <- c(2008, 2010, 2011, 2015, 2016, 2020, 2022, 2023, 2024, 2025, 2026)
-data.dir <- "RData//V2.1_May2026"
+data.dir <- "RData//V3_Dec2026"
 max.day <- 100
 
-jags.input <- NoBUGS_Jags_input(min.dur = min.dur, 
-                                years = years, 
-                                data.dir = data.dir, 
-                                max.day = max.day, 
-                                obs.n.min = 10, N.obs = 10)
-
-jags.data <- jags.input$jags.data
+# As of late December 2026, we don't need to go through JAGS input to create
+# a Stan data structure
+# jags.input <- NoBUGS_Jags_input(min.dur = min.dur, 
+#                                 years = years, 
+#                                 data.dir = data.dir, 
+#                                 max.day = max.day, 
+#                                 obs.n.min = 10, N.obs = 10)
+# 
+# jags.data <- jags.input$jags.data
 
 # // ---- MODEL STRUCTURE (Table 1) ---------------------------------------
 #   //   S1_by_season  S2_by_season  likelihood_NB      model
@@ -95,7 +97,9 @@ lkhd.NB.vec <- c(1,0)
 # cor(pred, stan_data$n)
 
 # all models were fit into one file (mod5_ZI) with various switches:
-model.version <- "mod5_ZI"
+#model.version <- "mod5_ZI"
+# Now we have mod6, which includes all mod5 plus NB-1 as well as NB phi by era
+model.versin <- "mod6"
 zi_mode <- 0 # 0, 1, or 2
 estimate_gamma <- 0  # or 1
 
