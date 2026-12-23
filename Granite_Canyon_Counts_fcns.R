@@ -567,7 +567,7 @@ create.stan.data.direct <- function(periods, max.day = 100,
                                     omega_max = 20,
                                     phi_by_era = 0,
                                     n_era = 2,
-                                    era_of_year = NULL) {
+                                    era_of_year ) {
   
   if (max.day %% n_period != 0) stop("max.day must be divisible by n_period")
   if (any(periods$day <= 1 | periods$day >= max.day))
@@ -664,8 +664,8 @@ create.stan.data.direct <- function(periods, max.day = 100,
 # -----------------------------------------------------------------------------
 make.stan.input <- function(min.dur, years, data.dir = NULL, laake.data.path = "Data",
                             max.day = 100, N.obs = 10, laake.cache.dir = "RData",
-                            raw = FALSE, raw.dir = "Data/", max.dur = 95,
-                            double.obs.years = c(2010, 2011), version = "v2", ...) {
+                            raw = FALSE, raw.dir = "Data//", max.dur = 95,
+                            double.obs.years = c(2010, 2011), version = "v3", ...) {
   
   # version = "v3" reads the _Tomo_v3.rds files saved by extract_data_v3.R
   out.v2  <- read_new_outputs(years, min.dur, data.dir, raw = raw,
