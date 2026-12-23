@@ -63,46 +63,13 @@ S1.vec <- c(1, 0)
 S2.vec <- c(1, 0)
 lkhd.NB.vec <- c(1,0)
 
-# To run a specific model, set the vectors accordingly:
-# S1.vec <- c(1)
-# S2.vec <- c(1)
-# lkhd.NB.vec <- c(1)
-
-# --- Add these lines right before packaging 'stan_data' ---
-# storage.mode(start_idx) <- "integer"
-# storage.mode(end_idx)   <- "integer"
-
-# The following plot can be useful: Set it aside for the manuscript. 
-# Predicted-versus-observed counts across all watch periods and all 34 seasons, 
-# correlation 0.88, with the scatter fanning out proportionally to the mean 
-# exactly as a negative binomial should — that is a direct, visual answer to 
-# reviewer #2. It shows the Richards curve tracking the observed counts across 
-# the full range without any spline flexibility, and the mean-variance relationship 
-# supporting the NB choice.
-
-# It's also most of the posterior predictive check. 
-# Regenerate it from posterior draws rather than plug-in medians, 
-# add the 95% predictive band, and color by season — that plus the within-season 
-# residual autocorrelation check gives you the whole GOF section.
-# 
-# reconstruct kappa at the JAGS posterior medians, using the STAN data list
-# Pm <- apply(jm.out$jm$sims.list$P, 2, median)
-# Mm <- apply(jm.out$jm$sims.list$Max, 2, median)
-# S1m <- apply(jm.out$jm$sims.list$S1, 2, median)
-# S2m <- apply(jm.out$jm$sims.list$S2, 2, median)
-# g <- exp(1)
-# pmt <- Pm[stan_data$year_idx] - stan_data$day_idx
-# C1 <- (1 + (2*g-1)*exp(-pmt/S1m[stan_data$year_idx]))^(-1/g)
-# C2 <- (1 + (2*g-1)*exp( pmt/S2m[stan_data$year_idx]))^(-1/g)
-# pred <- Mm[stan_data$year_idx]*C1*C2 * stan_data$watch_length * 0.8
-# plot(pred, stan_data$n); abline(0,1,col="red")
-# cor(pred, stan_data$n)
+# To run a specific model, USE Run_StanRichards_OneModel.R
 
 # all models were fit into one file (mod5_ZI) with various switches:
 #model.version <- "mod5_ZI"
 # Now we have mod6, which includes all mod5 plus NB-1 as well as NB phi by era
 model.version <- "mod6"
-zi_mode <- 0 # 0, 1, or 2
+zi_mode <- 1 # 0, 1, or 2
 estimate_gamma <- 0  # or 1
 separate_gamma <- 0
 
@@ -178,8 +145,7 @@ for (S1 in 1:length(S1.vec)){
         
         fit_stan$save_object(file = paste0("RData//", out.file, ".rds"))
         saveRDS(list(model.file = file,
-                     stan.data = stan.data$stan.data,
-                     jags.data = stan.data$jags.data,
+                     stan.data = stan.input$stan.data,
                      init_fn = stan_init_fn(),
                      System = Sys.getenv(),
                      Run.date = Sys.Date(),
