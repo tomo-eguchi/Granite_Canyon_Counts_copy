@@ -99,7 +99,7 @@ lkhd.NB.vec <- c(1,0)
 # all models were fit into one file (mod5_ZI) with various switches:
 #model.version <- "mod5_ZI"
 # Now we have mod6, which includes all mod5 plus NB-1 as well as NB phi by era
-model.versin <- "mod6"
+model.versioinsn <- "mod6"
 zi_mode <- 0 # 0, 1, or 2
 estimate_gamma <- 0  # or 1
 
