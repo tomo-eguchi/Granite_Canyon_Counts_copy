@@ -36,7 +36,9 @@ Run.date <- Sys.Date()
 # for the 2021/2022 season. These data were extracted using Extract_Data_All_v2.Rmd
 # Data prior to the 2009/2010 season are in Laake's ERAnalayis package. 
 years <- c(2008, 2010, 2011, 2015, 2016, 2020, 2022, 2023, 2024, 2025, 2026)
-data.dir <- "RData//V3_Dec2026"
+
+data.version <- "v3"
+data.dir <- paste0("RData//", toupper(data.version), "_Dec2026")
 max.day <- 100
 
 # As of late December 2026, we don't need to go through JAGS input to create
@@ -99,9 +101,10 @@ lkhd.NB.vec <- c(1,0)
 # all models were fit into one file (mod5_ZI) with various switches:
 #model.version <- "mod5_ZI"
 # Now we have mod6, which includes all mod5 plus NB-1 as well as NB phi by era
-model.versio <- "mod6"
+model.version <- "mod6"
 zi_mode <- 0 # 0, 1, or 2
 estimate_gamma <- 0  # or 1
+separate_gamma <- 0
 
 file <- file.path(paste0("models//model_Richards_HSSM_", model.version, ".stan"))
 #model <- list()
@@ -126,7 +129,7 @@ for (S1 in 1:length(S1.vec)){
       
       model <- paste0(model.M, model.lkhd)
       out.file <- paste0("Richards_HSSM_", model, "_", estimate_gamma, 
-                           "gamma_", model.version, zi_mode, "_stan")
+                           "gamma_", model.version, "_ZI", zi_mode, "_stan")
       
       #m <- m + 1
       # Compile with aggressive C++ optimization flags
@@ -134,19 +137,29 @@ for (S1 in 1:length(S1.vec)){
                            cpp_options = list(stan_threads = TRUE, 
                                               O = 3))
       
-      stan.data <- create.stan.data(jags.data = jags.data,
+      stan.input <- make.stan.input(min.dur = min.dur, 
+                                    years = years, 
+                                    data.dir = data.dir,
+                                    laake.data.path = "Data//",
+                                    max.day = max.day, 
+                                    N.obs = 10, 
+                                    laake.cache.dir = "RData//",
+                                    raw = FALSE, 
+                                    raw.dir = "Data//", 
+                                    max.dur = 95,
+                                    double.obs.years = c(2010, 2011),
+                                    likelihood_NB = likelihood_NB,
                                     S1_by_season = S1_by_season,
                                     S2_by_season = S2_by_season,
-                                    likelihood_NB = likelihood_NB,
-                                    #estimate_gamma = 1,
+                                    zi_mode = zi_mode,
                                     estimate_gamma = estimate_gamma,
-                                    separate_gamma = 0,
-                                    zi_mode = zi_mode)
+                                    era_of_year = rep(1, 23 + length(years)),
+                                    version = data.version)
       
+      n_year <- stan.input$stan.data$n_year
+      n_observer <- stan.input$stan.data$n_observer
+      sd <- stan.input$stan.data
       
-      n_year <- stan.data$jags.data$n.year
-      n_observer <- stan.data$jags.data$n.obs.fixed
-      sd <- stan.data$stan.data
       #mod <- cmdstan_model(file)
       if (!file.exists(paste0("RData//", out.file, ".rds"))){
         tic <- Sys.time()
