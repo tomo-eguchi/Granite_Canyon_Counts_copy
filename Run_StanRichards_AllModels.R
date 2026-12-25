@@ -69,10 +69,11 @@ lkhd.NB.vec <- c(1,0)
 #model.version <- "mod5_ZI"
 # Now we have mod6, which includes all mod5 plus NB-1 as well as NB phi by era
 model.version <- "mod6"
-zi_mode <- 1 # 0, 1, or 2
-estimate_gamma <- 0  # or 1
+zi_mode <- 0 # 0, 1, or 2
+estimate_gamma <- 1  # or 1
 separate_gamma <- 0
-
+era_of_year <- rep(1, 23 + length(years))
+                   
 file <- file.path(paste0("models//model_Richards_HSSM_", model.version, ".stan"))
 #model <- list()
 #m <- 1
@@ -98,6 +99,8 @@ for (S1 in 1:length(S1.vec)){
       out.file <- paste0("Richards_HSSM_", model, "_", estimate_gamma, 
                            "gamma_", model.version, "_ZI", zi_mode, "_stan")
       
+      print(paste0("Running ", out.file))
+      
       #m <- m + 1
       # Compile with aggressive C++ optimization flags
       mod <- cmdstan_model(file, 
@@ -120,7 +123,7 @@ for (S1 in 1:length(S1.vec)){
                                     S2_by_season = S2_by_season,
                                     zi_mode = zi_mode,
                                     estimate_gamma = estimate_gamma,
-                                    era_of_year = rep(1, 23 + length(years)),
+                                    era_of_year = era_of_year,
                                     version = data.version)
       
       n_year <- stan.input$stan.data$n_year
