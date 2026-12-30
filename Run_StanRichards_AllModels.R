@@ -86,8 +86,10 @@ if (estimate_gamma == 0){
 }
 
 # This input is not used here - use the OneModel version. 
+n_era <- 1
 era_of_year <- rep(1, 23 + length(years))
-                   
+era.n <- paste0(n_era, "era")
+
 file <- file.path(paste0("models//model_Richards_HSSM_", model.version, ".stan"))
 #model <- list()
 #m <- 1
@@ -112,10 +114,13 @@ for (S1 in 1:length(S1.vec)){
         }
         
         model <- paste0(model.M, model.lkhd)
-        out.file <- paste0("Richards_HSSM_", model.version, "_", 
-                           model, "_", 
-                           gamma.n, "_", 
-                           "ZI", zi_mode[zi], "_stan")
+        model.out <- paste0( model.version, "_", 
+                             model, "_", 
+                             gamma.n, "_NB2_", 
+                             "ZI", zi_mode[zi], "_",
+                             era.n)
+        
+        out.file <- paste0("Richards_HSSM_", model.out, "_stan")
         
         print(paste0("Running ", out.file))
         
@@ -164,10 +169,7 @@ for (S1 in 1:length(S1.vec)){
           )
           
           toc <- Sys.time() - tic
-          check_fit(fit_stan, sd, 
-                    paste0(model, "_", 
-                           gamma.n, "_", 
-                           "_ZI", zi_mode[zi]))
+          check_fit(fit_stan, sd, model.out)
           
           fit_stan$save_object(file = paste0("RData//", out.file, ".rds"))
           saveRDS(list(model.file = file,
