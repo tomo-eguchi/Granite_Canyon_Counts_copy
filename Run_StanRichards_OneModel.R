@@ -51,18 +51,18 @@ S2_by_season <- 1
 # zi_mode 0: No Zero inflation, 1: Constant zero inflation, 2: linear model wrt mean expected counts
 zi_mode <- 2  
 estimate_gamma <- 1  # Whether or not to estimate gamma
-separate_gamma <- 0  # whether of not to have two independent gammas on two sides of Richards function
+separate_gamma <- 1  # whether of not to have two independent gammas on two sides of Richards function
 if (estimate_gamma == 0){
   gamma.n <- "0gamma"
 } else if (estimate_gamma == 1){
   if (separate_gamma == 0){
     gamma.n <- "1gamma"
   } else {
-    gamman.n <- "2gamma"
+    gamma.n <- "2gamma"
   }
 }
 
-var_fun     <-  1     # 0 = NB2 (current), 1 = NB1 (linear variance)
+var_fun     <-  0     # 0 = NB2 (current), 1 = NB1 (linear variance)
 NB.model <- ifelse(var_fun == 0, "NB2", "NB1")
 
 omega_max   <-  20    # For NB1 model. 
@@ -112,13 +112,14 @@ if (S1_by_season == 1 & S2_by_season == 1){
 }
 
 model <- paste0(model.M, model.lkhd)
+model.out <- paste0(  model.version, "_", 
+                      model, "_", 
+                      gamma.n, "_", 
+                      NB.model, 
+                      "_ZI", zi_mode, "_",
+                      era.n)
 
-out.file <- paste0("Richards_HSSM_", model.version, "_", 
-                   model, "_", 
-                   gamma.n, "_", 
-                   NB.model, 
-                   "_ZI", zi_mode, "_",
-                   era.n, "_stan")
+out.file <- paste0("Richards_HSSM_", model.out, "_stan")
 
 # Compile with aggressive C++ optimization flags
 mod <- cmdstan_model(model.file, 
@@ -145,9 +146,7 @@ if (!file.exists(paste0(RData.dir, out.file, ".rds"))){
   )
   
   toc <- Sys.time() -  tic
-  check_fit(fit_stan, sd, 
-            paste0(model, "_", estimate_gamma, 
-                   "gamma_", model.version, "_ZI", zi_mode))
+  check_fit(fit_stan, sd, model.out)
   
   fit_stan$save_object(file = paste0(RData.dir, out.file, ".rds"))
   
