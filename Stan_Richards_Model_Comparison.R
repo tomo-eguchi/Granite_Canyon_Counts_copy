@@ -72,26 +72,35 @@ model.version <- "mod6"
 # Model comparison is done with zero and one gamma parameter. 
 # Zero inflated models with a linear function (ZI2) are use as a 
 # refinement given the excessive zeros found in the best model
-models <- c("M1a1_0gamma_ZI0", "M2a1_0gamma_ZI0",
-            "M3a1_0gamma_ZI0", "M4a1_0gamma_ZI0",
-            "M1a2_0gamma_ZI0", "M2a2_0gamma_ZI0",
-            "M3a2_0gamma_ZI0", "M4a2_0gamma_ZI0",
-            "M1a1_1gamma_ZI0", "M2a1_1gamma_ZI0",
-            "M3a1_1gamma_ZI0", "M4a1_1gamma_ZI0",
-            "M1a2_1gamma_ZI0", "M2a2_1gamma_ZI0",
-            "M3a2_1gamma_ZI0", "M4a2_1gamma_ZI0",
-            "M1a1_0gamma_ZI1", "M2a1_0gamma_ZI1",
-            "M3a1_0gamma_ZI1", "M4a1_0gamma_ZI1",
-            "M1a2_0gamma_ZI1", "M2a2_0gamma_ZI1",
-            "M3a2_0gamma_ZI1", "M4a2_0gamma_ZI1",
-            "M1a1_1gamma_ZI1", "M2a1_1gamma_ZI1",
-            "M3a1_1gamma_ZI1", "M4a1_1gamma_ZI1",
-            "M1a2_1gamma_ZI1", "M2a2_1gamma_ZI1",
-            "M3a2_1gamma_ZI1", "M4a2_1gamma_ZI1")
-#models <- c("M1a2_0gamma_mod6_ZI0", "M1a2_1gamma_mod6_ZI0",
-#             "M1a2_0gamma_mod6_ZI1", "M1a2_1gamma_mod6_ZI1",
-#             "M1a2_1gamma_mod6_ZI2", "M1a2_2gamma_mod6_ZI2")
-# #            "M1a2_1gamma_mod5_ZI1", "M1a2_1gamma_mod5_ZI2")
+
+# These are the original set of models to be compared:
+# models <- c("M1a1_0gamma_NB2_ZI0_1era", "M2a1_0gamma_NB2_ZI0_1era",
+#             "M3a1_0gamma_NB2_ZI0_1era", "M4a1_0gamma_NB2_ZI0_1era",
+#             "M1a2_0gamma_NB2_ZI0_1era", "M2a2_0gamma_NB2_ZI0_1era",
+#             "M3a2_0gamma_NB2_ZI0_1era", "M4a2_0gamma_NB2_ZI0_1era",
+#             "M1a1_1gamma_NB2_ZI0_1era", "M2a1_1gamma_NB2_ZI0_1era",
+#             "M3a1_1gamma_NB2_ZI0_1era", "M4a1_1gamma_NB2_ZI0_1era",
+#             "M1a2_1gamma_NB2_ZI0_1era", "M2a2_1gamma_NB2_ZI0_1era",
+#             "M3a2_1gamma_NB2_ZI0_1era", "M4a2_1gamma_NB2_ZI0_1era",
+#             "M1a1_0gamma_NB2_ZI1_1era", "M2a1_0gamma_NB2_ZI1_1era",
+#             "M3a1_0gamma_NB2_ZI1_1era", "M4a1_0gamma_NB2_ZI1_1era",
+#             "M1a2_0gamma_NB2_ZI1_1era", "M2a2_0gamma_NB2_ZI1_1era",
+#             "M3a2_0gamma_NB2_ZI1_1era", "M4a2_0gamma_NB2_ZI1_1era",
+#             "M1a1_1gamma_NB2_ZI1_1era", "M2a1_1gamma_NB2_ZI1_1era",
+#             "M3a1_1gamma_NB2_ZI1_1era", "M4a1_1gamma_NB2_ZI1_1era",
+#             "M1a2_1gamma_NB2_ZI1_1era", "M2a2_1gamma_NB2_ZI1_1era",
+#             "M3a2_1gamma_NB2_ZI1_1era", "M4a2_1gamma_NB2_ZI1_1era")
+#
+#out.file.name <- paste0(RData.dir, "Stan_Richards_Model_Comparison.rds")
+
+# After comparing the above models, some modifications were created, namely
+# ZI2 and 2 gamma models. Be sure to change the output .rds file name
+models <- c("M1a2_1gamma_NB2_ZI1_1era",   # the best one from above
+            "M1a2_1gamma_NB2_ZI2_1era", 
+            "M1a2_2gamma_NB2_ZI1_1era",
+            "M1a2_2gamma_NB2_ZI2_1era")
+
+out.file.name <- paste0(RData.dir, "Stan_Richards_Model_Comparison_2.rds")
 
 for (k in 1:length(models)) {
   stan.file <- paste0("Richards_HSSM_", model.version, "_",
@@ -111,8 +120,7 @@ params.a2.stan <- c(params.a1.stan, "phi")
 diag.summary <- LOO.out  <- list()
 #zi_mode <- 1
 #<- stan.global.summary <- ppc.res
-k <- 9
-out.file.name <- paste0(RData.dir, "Stan_Richards_Model_Comparison.rds")
+#k <- 9
 if (!file.exists(out.file.name)){
 
   for (k in 1:length(models)) {
