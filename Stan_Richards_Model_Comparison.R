@@ -95,12 +95,21 @@ model.version <- "mod6"
 
 # After comparing the above models, some modifications were created, namely
 # ZI2 and 2 gamma models. Be sure to change the output .rds file name
+# models <- c("M1a2_1gamma_NB2_ZI1_1era",   # the best one from above
+#             "M1a2_1gamma_NB2_ZI2_1era", 
+#             "M1a2_2gamma_NB2_ZI1_1era",
+#             "M1a2_2gamma_NB2_ZI2_1era")
+# out.file.name <- paste0(RData.dir, "Stan_Richards_Model_Comparison_2.rds")
+
+# Add 2-era models:
 models <- c("M1a2_1gamma_NB2_ZI1_1era",   # the best one from above
             "M1a2_1gamma_NB2_ZI2_1era", 
             "M1a2_2gamma_NB2_ZI1_1era",
-            "M1a2_2gamma_NB2_ZI2_1era")
+            "M1a2_2gamma_NB2_ZI2_1era",
+            "M1a2_1gamma_NB2_ZI2_2era",
+            "M1a2_1gamma_NB2_ZI1_2era")
 
-out.file.name <- paste0(RData.dir, "Stan_Richards_Model_Comparison_2.rds")
+out.file.name <- paste0(RData.dir, "Stan_Richards_Model_Comparison_3.rds")
 
 for (k in 1:length(models)) {
   stan.file <- paste0("Richards_HSSM_", model.version, "_",
