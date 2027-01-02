@@ -59,7 +59,7 @@ min.dur <- 60
 # for the 2021/2022 season. These data were extracted using Extract_Data_All_v2.Rmd
 # Data prior to the 2009/2010 season are in Laake's ERAnalayis package. 
 years <- c(2008, 2010, 2011, 2015, 2016, 2020, 2022, 2023, 2024, 2025, 2026)
-data.dir <- "RData/V2.1_May2026"
+data.dir <- "RData/V3_Dec2026"
 max.day <- 100
 
 #jags.input.list <- AllData2JagsInput_NoBUGS(min.dur, years = years, data.dir, max.day)         
