@@ -24,14 +24,18 @@ source("Granite_Canyon_Counts_fcns.R")
 source("Laake_functions.R")
 
 save.file <- T
-# These are the second year of each season.
+data.dir <- "Data//"
+#data.dir <- "Data.1//"
+
+# These are the second year of each season, not included in the original Laake's
+# analysis
 years <- c(2008, 2010, 2011, 2015, 2016, 2020, 2022, 2023, 2024, 2025, 2026)
 
 # ADDED 2026-12-22: which extraction to read: all_sightings_<year>_Tomo_<csv.version>.csv
 # and all_effort_<year>_Tomo_<csv.version>.csv (extract_data_v3.R writes "v3")
 csv.version <- "v3"
 
-out.file.name <- paste0("Data/all_estimates_Laake_",
+out.file.name <- paste0(data.dir, "all_estimates_Laake_",
                         max(years), "_", Sys.Date(), ".csv")
 
 YEAR <- max(years)
@@ -101,8 +105,8 @@ sightings.list.secondary <- effort.list.secondary  <- list()
 # input data
 for (k in 1:length(years)){
   # These raw data files contain repeated observations of all groups.
-  # They are created from Extract_Data_All_v2.Rmd 
-  tmp.sightings <- read.csv(paste0("Data/all_sightings_", 
+  # They are created from Extract_Data_v3.R 
+  tmp.sightings <- read.csv(paste0(data.dir, "all_sightings_", 
                                    years[k], "_Tomo_", csv.version, ".csv")) 
   
   tmp.sightings %>%
@@ -143,7 +147,7 @@ for (k in 1:length(years)){
     select(-c(Group_ID, Time)) -> sightings.all
     #na.omit() -> sightings.all
 
-  tmp.effort <- read.csv(paste0("Data/all_effort_", 
+  tmp.effort <- read.csv(paste0(data.dir, "all_effort_", 
                                 years[k], "_Tomo_", csv.version, ".csv")) 
   
   tmp.effort %>%
@@ -308,6 +312,9 @@ effort.primary %>%
   select(-c(station, ID.old, data, obs)) %>%
   relocate(Observer, .after = beaufort) -> effort.primary
 
+# saveRDS(effort.primary,
+#         "RData//Laake_Effort_Primary.rds")
+
 effort.secondary <- do.call("rbind", effort.list.secondary)  
 
 effort.secondary %>% 
@@ -321,6 +328,7 @@ effort.secondary %>%
 # gsS: nmax x nmax pod size calibration matrix; each row is a true pod size 
 # from 1 to nmax and the value for each column is the probability that a pod of 
 # a true size S is recorded as a size s (1..nmax columns)
+
 naive.abundance.models.new <- list()
 for (k in 1:length(years)){
   sightings.primary %>%
@@ -340,6 +348,9 @@ for (k in 1:length(years)){
                                                         dformula = NULL)
   
 }
+
+# saveRDS(naive.abundance.models.new,
+#         file = "RData//naive_abundance_models_new.rds")
 
 # Without sightings from the secondary team, it seems that I can't go beyond
 # computing naive abundance estimates. 2023-12-01
@@ -665,7 +676,12 @@ all.sightings <- rbind(Sightings,  sightings.primary )
 
 all.effort <- rbind(Effort, effort.primary)
 
+# 2027-01-01: Realized max date was 95.4 for 2000/2001 and 2001/2002, so changing 
+# the final time to 95 for those two years, rather than 90.
+combined.start.years <- c(all.years, (years-1))
 final.time <- c(final.time, rep(90, times = length(effort.list.primary)))
+final.time[combined.start.years == 2000 | combined.start.years == 2001] <- 95
+
 lower.time <- c(lower.time, rep(0, times = length(effort.list.primary)))
 
 naive.abundance.models=vector("list",length(c(all.years, (years))))
@@ -689,6 +705,14 @@ for (year in c(all.years, (years-1))){
                                                  gformula=~s(time),
                                                  dformula=NULL)
 }
+
+Laake.all.years <- list(all.sightings = all.sightings,
+                        all.effort = all.effort,
+                        naive.abundance.models = naive.abundance.models)
+
+saveRDS(Laake.all.years,
+        file = "RData//Laake_all_years.rds")
+
 #dev.off()
 #
 #
@@ -769,7 +793,7 @@ for (year in c(all.years, (years-1))){
 #         file = "RData/naive_abundance_Laake.rds")
 ####################### Block ends here
 
-naive.abundance.models.Laake <- readRDS(file = "RData/naive_abundance_Laake.rds")
+naive.abundance.models.Laake <- readRDS(file = "RData//naive_abundance_Laake.rds")
 
 # To modify naive estimates to better estimates, I also ran the code and saved
 # the results in an rds file. To run the code, uncomment the following block:
@@ -802,7 +826,7 @@ naive.abundance.models.Laake <- readRDS(file = "RData/naive_abundance_Laake.rds"
 
 ####################### Block ends here
 
-abundance.estimates.1967to2006 <- readRDS(file = "RData/Nhats_1967to2006.rds")
+abundance.estimates.1967to2006 <- readRDS(file = "RData//Nhats_1967to2006.rds")
 ##### End of Laake_example_code.R 
 
 # The ratio between "naive" and non-naive Nhats when there were no two stations
@@ -812,7 +836,7 @@ abundance.estimates.1967to2006 <- readRDS(file = "RData/Nhats_1967to2006.rds")
 
 naive.Nhat.from2010 <- lapply(naive.abundance.models.new, 
                                 FUN = function(x) x$Total) %>% unlist
-Nhat.from2010 <- naive.Nhat.from2010 * 1.567
+#Nhat.from2010 <- naive.Nhat.from2010 * 1.567
 
 ratio <- abundance.estimates.1967to2006$ratio
 ratio.SE <- 0.03  # from Laake et al 2012, Table 8
@@ -827,7 +851,7 @@ SE.fn <- 0.0338
 
 # Need to add CI or SE and var-cov matrix. 
 # Bring in the results from Laake_example_code.R
-abundance.vc <- read_rds(file = "RData/abundance_vc.rds")
+abundance.vc <- read_rds(file = "RData//abundance_vc.rds")
 
 # Var(W.hat) for year < 1987
 W.tilde.1 <- c(sapply(naive.abundance.models[1:15], function(x) x$Total))  # naive abundance
