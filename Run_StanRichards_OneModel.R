@@ -28,17 +28,21 @@ Run.date <- Sys.Date()
 # Data prior to the 2009/2010 season are in Laake's ERAnalayis package. 
 years <- c(2008, 2010, 2011, 2015, 2016, 2020, 2022, 2023, 2024, 2025, 2026)
 data.dir <- "RData//V3_Dec2026"
+#data.dir <- "RData//V3.1_Jan2027"
 max.day <- 100
 
 RData.dir <- "D://R//Granite_Canyon_Counts//RData//"
+RData.1.dir <- "D://R//Granite_Canyon_Counts//RData//"
+
 model.version <- "mod6"
 
-# Bring in one stan data 
+# Bring in one stan data. It doesn't matter which because data are same
 stan.info <- readRDS(paste0(RData.dir,
-                            "Richards_HSSM_mod6_M1a2_2gamma_NB1_ZI2_2era_stan_info.rds"))
+                            "Richards_HSSM_mod6_M1a2_0gamma_NB2_ZI0_1era_stan_info.rds"))
 
 start.years <- stan.info$stan.input$start.years
 # // ---- MODEL STRUCTURE (Table 1) ---------------------------------------
+# a1: Poisson a2: Negative Binomial
 #   //   S1_by_season  S2_by_season  likelihood_NB      model
 # //        1             1              0/1          M1a1 / M1a2
 # //        0             0              0/1          M2a1 / M2a2
@@ -48,10 +52,15 @@ likelihood_NB <- 1  # 0: Poisson, 1: Negative Binomial
 S1_by_season <- 1
 S2_by_season <- 1
 
-# zi_mode 0: No Zero inflation, 1: Constant zero inflation, 2: linear model wrt mean expected counts
+# Zero-inflation switches
+# zi_mode 0: No Zero inflation, 
+# 1: Constant zero inflation, 
+# 2: linear model wrt mean expected counts
 zi_mode <- 2  
+
+# Gamma parameters of the Richards function
 estimate_gamma <- 1  # Whether or not to estimate gamma
-separate_gamma <- 1  # whether of not to have two independent gammas on two sides of Richards function
+separate_gamma <- 0  # whether of not to have two independent gammas on two sides of Richards function
 if (estimate_gamma == 0){
   gamma.n <- "0gamma"
 } else if (estimate_gamma == 1){
@@ -62,16 +71,18 @@ if (estimate_gamma == 0){
   }
 }
 
+# Selection of NB2 vs NB1
 var_fun     <-  0     # 0 = NB2 (current), 1 = NB1 (linear variance)
 NB.model <- ifelse(var_fun == 0, "NB2", "NB1")
 
+# For NB1 model, the number of variances can be selected below (phi_by_era)
 omega_max   <-  20    # For NB1 model. 
-phi_by_era  <-  0     # 0 or 1 = one dispersion value per era
+phi_by_era  <-  1     # 0 or 1 = one dispersion value per era
 
 # when phi_by_era == 0, the following two do not matter
-n_era       <-  1    # Define the number of era
-era_of_year <-  rep(1, 23 + length(years))  # set index for n_era.
-#era_of_year = as.integer(start.years >= 1987) + 1L # 1L to keep the vector as integers
+n_era       <-  2    # Define the number of era
+#era_of_year <-  rep(1, 23 + length(years))  # set index for n_era.
+era_of_year = as.integer(start.years >= 1987) + 1L # 1L to keep the vector as integers
 era.n <- paste0(n_era, "era")
 
 stan.input <- make.stan.input(min.dur = min.dur, 
@@ -82,7 +93,7 @@ stan.input <- make.stan.input(min.dur = min.dur,
                               N.obs = 10, 
                               laake.cache.dir = "RData//",
                               raw = FALSE, 
-                              raw.dir = "Data//", 
+                              raw.dir = "Data.1//", 
                               max.dur = 95,
                               double.obs.years = c(2010, 2011),
                               likelihood_NB = likelihood_NB,
@@ -131,7 +142,7 @@ n_observer <- stan.input$stan.data$n_observer
 sd <- stan.input$stan.data
 
 #mod <- cmdstan_model(file)
-if (!file.exists(paste0(RData.dir, out.file, ".rds"))){
+if (!file.exists(paste0(RData.1.dir, out.file, ".rds"))){
   tic <- Sys.time()
   fit_stan <- mod$sample(
     data            = stan.input$stan.data,
@@ -148,7 +159,7 @@ if (!file.exists(paste0(RData.dir, out.file, ".rds"))){
   toc <- Sys.time() -  tic
   check_fit(fit_stan, sd, model.out)
   
-  fit_stan$save_object(file = paste0(RData.dir, out.file, ".rds"))
+  fit_stan$save_object(file = paste0(RData.1.dir, out.file, ".rds"))
   
   saveRDS(list(model.file = file,
                stan.input = stan.input,
@@ -156,7 +167,7 @@ if (!file.exists(paste0(RData.dir, out.file, ".rds"))){
                System = Sys.getenv(),
                Run.date = Sys.Date(),
                Run.time = toc),
-          file = paste0(RData.dir, out.file, "_info.rds"))
+          file = paste0(RData.1.dir, out.file, "_info.rds"))
   
 } else {
   fit_stan <- readRDS(paste0(RData.dir, out.file, ".rds"))
