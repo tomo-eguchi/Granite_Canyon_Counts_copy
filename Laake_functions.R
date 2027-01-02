@@ -1429,7 +1429,8 @@ fit.migration.gam=function(er.migdata, years, formula=~s(time), pod=FALSE, ploti
                 var.Total=var.Total,
                 pred=Eppd.all,
                 ppd = ppd.list,
-                ern = er.migdata))
+                ern = er.migdata,
+                years = years))
   }
 }
 
