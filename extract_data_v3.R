@@ -20,8 +20,10 @@ options(dplyr.summarise.inform = FALSE)
 # I forget why I have .1 convention in the subdirectory name. But, I decided to keep it.
 #out.dir <- "RData/V2.1_Nov2024"
 out.dir <- "RData/V3_Dec2026"
+#out.dir <- "RData/V3.1_Jan2027"
 if (!dir.exists(out.dir)) dir.create(out.dir)
-
+in.dir <- "Data/"
+#in.dir <- "Data.1//"
 # YEAR should be 2008, 2010, 2011, 2015, 2016, 2020, 2022, 2023 (and beyond)
 # They are the end year of the season, which is the season name. For example, the 
 # 2020/2021 season is called the 2021 season.
@@ -30,7 +32,7 @@ if (!dir.exists(out.dir)) dir.create(out.dir)
 #
 
 all.years <- c(2008, 2010, 2011, 2015, 2016, 2020, 2022, 2023, 2024, 2025, 2026) 
-#all.years <- c(2008)
+#all.years <- c(2026)
 
 for ( y in all.years) check_files(y)
 
@@ -46,16 +48,19 @@ max_dur <- shift_dur_min + 5
 min_dur <- shift_dur_min - grace_min
 #min_dur <- 30
 
+# To test if no detection in the first day of 2026 affected results (only 2 hrs of survey), 
+# I created a new data folder (Data.1) to house all the same files minus
+# one.  
 for (YEAR in all.years){
   
   if (YEAR == 2023 | YEAR == 2008){
-    FILES <- list.files(path = paste0("Data/", YEAR, "/"),
+    FILES <- list.files(path = paste0(in.dir, YEAR, "//"),
                         pattern = "EditedGW")
     
   } else {
     # if FILES input was not provided, make a list of files in the directory. This should work
     # for other years 
-    FILES <- list.files(paste0("Data", "/", YEAR, "/"))
+    FILES <- list.files(paste0(in.dir, YEAR, "//"))
     
   }
   
@@ -78,7 +83,7 @@ for (YEAR in all.years){
   
   data.list <- list()
   ff <- 34
-  in.dir <- "Data/"
+  
   for(ff in 1:length(FILES)){ 
     print(paste0("file = ", ff))
     data.list[[ff]] <- get.data(in.dir, YEAR, FILES = FILES, ff = ff)
@@ -534,9 +539,9 @@ for (YEAR in all.years){
     
     # Saving csv files for Laake analysis
     write.csv(Data4Laake_all,
-              file = paste0("Data//all_sightings_", YEAR, "_Tomo_v3.csv"))
+              file = paste0(in.dir, "all_sightings_", YEAR, "_Tomo_v3.csv"))
     write.csv(Effort4Laake_all,
-              file = paste0("Data//all_effort_", YEAR, "_Tomo_v3.csv"))
+              file = paste0(in.dir, "all_effort_", YEAR, "_Tomo_v3.csv"))
     
   }
 }
