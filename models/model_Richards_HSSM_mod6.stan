@@ -477,6 +477,10 @@ generated quantities {
     vector[N_flat] log_kappa = to_vector(log_N_latent)[flat_idx]
                              + log_watch_length
                              + log_inv_logit(eta);
+    vector[N_flat] p_obs = inv_logit(eta);
+    vector[N_flat] kappa = exp(log_kappa);
+
+	
     real lk_bar = mean(log_kappa);
 
     vector[N_flat] nb_size = rep_vector(1.0, N_flat);
