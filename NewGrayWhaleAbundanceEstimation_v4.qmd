@@ -114,7 +114,7 @@ To address these limitations, this report presents improvements to the method de
 
 ## Data {.unnumbered}
 
-Visual surveys of the ENP gray whale migration at Granite Canyon, CA, have been conducted since the 1967/1968 season. In general, counts were made from shore-based watch stations by observer pairs rotating from a larger pool. Over this time series, multiple modifications to data collection methods were implemented. Notably, starting in the 2006/2007 season, observers began using a computer program to predict the movements of gray whale groups, increasing the likelihood of repeatedly observing the same groups and more precisely determining group sizes (REF). 
+Visual surveys of the ENP gray whale migration at Granite Canyon, CA, have been conducted since the 1967/1968 season. In general, counts were made from shore-based watch stations by observer pairs rotating from a larger pool. Over this time series, multiple modifications to data collection methods were implemented. Notably, starting in the 2006/2007 season, observers began using a computer program to predict the movements of gray whale groups, increasing the likelihood of repeatedly observing the same groups and more precisely determining group sizes (REF).
 
 Because of these methodological shifts, Durban et al. (2015) treated data prior to the 2006/2007 season as incompatible with their model. Consequently, all subsequent analyses using their framework have been restricted to estimating abundance only from the 2006/2007 season onward [@stewart_abundance_2021; @eguchi_abundance_2025].
 
@@ -127,6 +127,7 @@ Furthermore, due to logistical and financial constraints, no dual-observer surve
 A primary limitation of the Durban et al. approach was the difficulty of handling missing data points (e.g., weekends, seasons with fewer than 90 observation days, and short survey shifts due to inclement conditions). To address this and other limitations, I propose a new approach that replaces the normal distribution and spline functions with a single flexible state-space model.
 
 ### State model
+
 This new approach accommodates an asymmetrical shape around the peak while reflecting the general phenology of increase, peak, and decrease in whale counts. This pattern is modeled by the product of two sigmoid functions, each with a peak that is not necessarily centered—a pattern used to model the nesting dynamics of marine turtles. For instance, a model derived from a modified Verhulst equation (the Richards equation) was used to describe the number of nesting leatherback turtles in French Guiana and Suriname [@girondot_modeling_2007]. Unlike standard symmetric logistic curves, the double-Richards parameterization estimates the onset and termination of the migration pulse independently. The daily mean number of gray whales ($N_{d,y}$) is assumed to change from day 1 to the end of the migration season according to the following equation:
 
 $$N_{d,y} = N_{Min} + (N_{Max,y} - N_{Min}) \times (C_{1,d,y} \times C_{2,d,y})$$ {#eq-Richards}
@@ -185,8 +186,7 @@ When $\phi \to \infty$, the Negative Binomial distribution becomes equivalent to
 
 Finally, a zero-inflation extension was developed to characterize the excess zeros identified by the posterior predictive checks.
 
-$$ Pr(n_i = 0) = \psi_i + (1 - \psi_i) f(0|\kappa_i, \theta) $$ $$ Pr(n_i = k) = (1 - \psi_i)f(k|\kappa_i,\theta), \qquad k > 0 $$
-### Zero-inflation extensions
+$$ Pr(n_i = 0) = \psi_i + (1 - \psi_i) f(0|\kappa_i, \theta) $$ $$ Pr(n_i = k) = (1 - \psi_i)f(k|\kappa_i,\theta), \qquad k > 0 $$ \### Zero-inflation extensions
 
 Finally, zero-inflation extensions were developed to characterize the excess zeros identified by the posterior predictive checks. Two possibilities were considered: a constant probability of structural zeros (i.e., no whales passing through) and the probability of structural zeros as a function of the expected counts. In the constant probability ($\psi$) case, The probability $\psi$ was modeled with a constant logit function:
 
@@ -206,7 +206,7 @@ where $f$ is the likelihood function (Poisson or Negative Binomial) and the prob
 
 $$ Pr(n_j = k) = (1 - \psi_j)f(k|\kappa_j,\theta), \qquad k > 0 $$ {#eq-ZI-nonzero}
 
-The fit of these two extensions were compared with the best model without the zero-inflation extension, using the same convergence statistics (ESS and $\hat{R}$), predictive performance (Pareto k), posterior predictive checks, and LOOIC. 
+The fit of these two extensions were compared with the best model without the zero-inflation extension, using the same convergence statistics (ESS and $\hat{R}$), predictive performance (Pareto k), posterior predictive checks, and LOOIC.
 
 ### Total abundance
 
@@ -290,10 +290,12 @@ The new models were fitted to the data using Stan () in the R statistical enviro
 Model performance was compared using the LOOIC (Leave-One-Out Information Criteria) statistic via the *rstanarm* (Goodrich et al. 2025) and *loo* packages.
 
 ## Posterior Predictive Checks
-To determine how well the best model fit to the observed data, posterior predictive checks were conducted. Using the model and posterior distributions, data were simulated and the following statistics were compared with the observed quantities: (1) within-season lag-1 autocorrelation of daily averaged residuals, (2) maximum, standard deviation, and the mean of the proportion of zeros, and (3) coverage, i.e., how the observed data fall within simulated data. 
+
+To determine how well the best model fit to the observed data, posterior predictive checks were conducted. Using the model and posterior distributions, data were simulated and the following statistics were compared with the observed quantities: (1) within-season lag-1 autocorrelation of daily averaged residuals, (2) maximum, standard deviation, and the mean of the proportion of zeros, and (3) coverage, i.e., how the observed data fall within simulated data.
 
 ## Sensitivity Analysis
-Once the best model was selected, a series of sensitivity analyses were conducted. The first four sensitivity analyses were designed to determine whether or not the Richards' shape exponent parameter ($\gamma$) can be estimated from the data and, if so, if the prior specification can affect the results. If there was sufficient information in the data for the parameter, prior specification should not affect the outcome. The possible shrinkage effect of the hierarchical structure on $\text{log}_{Max,y}$ was tested by assigning independent diffuse priors for each year. Sensitivity of prior distribution for the detection probability was tested by defining a wider prior distribution. The assumption of a temporal trend in the peak was tested by treating the parameter without a trend. 
+
+Once the best model was selected, a series of sensitivity analyses were conducted. The first four sensitivity analyses were designed to determine whether or not the Richards' shape exponent parameter ($\gamma$) can be estimated from the data and, if so, if the prior specification can affect the results. If there was sufficient information in the data for the parameter, prior specification should not affect the outcome. The possible shrinkage effect of the hierarchical structure on $\text{log}_{Max,y}$ was tested by assigning independent diffuse priors for each year. Sensitivity of prior distribution for the detection probability was tested by defining a wider prior distribution. The assumption of a temporal trend in the peak was tested by treating the parameter without a trend.
 
 (1) Treating the fixed shape exponent $\gamma = 1$ as a parameter to be estimated with a prior distribution:
 
@@ -311,12 +313,11 @@ $$ \gamma_i \sim N(0, 1^2)T(-0.6, \infty), \qquad i = 1, 2 $$
 
 (3) Add a second term to the zero-inflation. Making the zero-inflation as a function of the mean counts:
 
-$$ \text{logit}(\psi_i) = \alpha_0 + \alpha_1(\text{log}\kappa_i - \bar{\text{log}\kappa}) $$
-where $i$ indicates an observation period.
+$$ \text{logit}(\psi_i) = \alpha_0 + \alpha_1(\text{log}\kappa_i - \bar{\text{log}\kappa}) $$ where $i$ indicates an observation period.
 
 (4) No temporal trend in peak timing ($P$):
 
-$$ \beta_{1,P} \equiv 0$$ 
+$$ \beta_{1,P} \equiv 0$$
 
 $$ P_y \sim N(\beta_{0,P}, \sigma_P^2) $$
 
@@ -328,11 +329,11 @@ where Y = `r length(all.start.year)` for the 2025/2026 season.
 
 (6) Shared non-parametric shape deviation from the Richards equation among seasons:
 
-$$ \text{log}N_{d,y} = \text{log}N_{max,y} + \text{log}C_{1,d,y} + \text{log}C_{2, d, y} + s_{w(d)}  $$ 
+$$ \text{log}N_{d,y} = \text{log}N_{max,y} + \text{log}C_{1,d,y} + \text{log}C_{2, d, y} + s_{w(d)}  $$
 
 where the first three terms of the right hand side of the equation are the Richards equation.
 
-$$ s_w = \sigma_s \bar{s}_w, \qquad \sum_{w = 1}^W s_w = 0, \qquad \bar{s}_w \sim N(0,1), \qquad \sigma_s \sim N(0, 0.5^2)T(0,)$$ 
+$$ s_w = \sigma_s \bar{s}_w, \qquad \sum_{w = 1}^W s_w = 0, \qquad \bar{s}_w \sim N(0,1), \qquad \sigma_s \sim N(0, 0.5^2)T(0,)$$
 
 where $W$ was tested for 20 5-day periods over each 100-day season.
 
@@ -340,7 +341,7 @@ where $W$ was tested for 20 5-day periods over each 100-day season.
 
 (8) Alternative prior mean for the shape exponent $\gamma$ (from 1.0 to 0.0):
 
-$$ \gamma \sim N(0, 1^2)T(-0.6, \infty) $$ 
+$$ \gamma \sim N(0, 1^2)T(-0.6, \infty) $$
 
 (9) Alternative prior scale for the shape exponent $\gamma$ (from 1.0 to 2.0):
 
@@ -523,12 +524,11 @@ The 8 models (@tbl-model-definition) were fitted to the sightings data over `r l
 
 LOOIC indicated that M1a2 models (with and without zero-inflation) were the top two models, where the difference in LOOIC values was approximately 29. These two models were selected for sensitivity analysis to further refine selected parameters in the model.
 
-Posterior predictive simulations indicated that the Negative Binomial likelihood predicted with year-specific $S_1$ and $S_2$ was best (@tbl-model-comparison). Its LOOIC value was lowest as well. Pareto-k diagnostics indicated reliable Pareto Smoothed Importance Sampling - Leave One Out (PSIS-LOO) approximation for all observations. 
+Posterior predictive simulations indicated that the Negative Binomial likelihood predicted with year-specific $S_1$ and $S_2$ was best (@tbl-model-comparison). Its LOOIC value was lowest as well. Pareto-k diagnostics indicated reliable Pareto Smoothed Importance Sampling - Leave One Out (PSIS-LOO) approximation for all observations.
 
 (Check this again. I think there is no issue.) The exception was the first watch period of the 2007/08 season (day 33), an unusually large count at the first day of the season exerted high leverage on the left tail. Excluding the flagged observation changed the 2007/08 abundance estimate by 3.0% (17,330 to 16,827), within the 95% credible interval for that season, and did not alter any conclusion (@tbl-model-comparison). Consequently, the posterior distributions of the parameters from Model `r model.name` should be reliable.
 
 ### Posterior Predictive Checks
-
 
 ### Zero-Inflated models
 
@@ -673,15 +673,13 @@ N.hats.day.Durban <- data.frame(Season = rep(WinBugs.out$BUGS.input$seasons,
 
 (1) Treating the fixed shape exponent $\gamma = 1$ as a parameter with a prior distribution:
 
-When the $\gamma$ parameter was given a distribution (Sensitivity 1), the fit of the model improved, with estimated $\gamma$ to be ... Consequently, this model replaced the original M1a2 model. Subsequent sensitivity analyses on $\gamma$ (Sensitivity 2 and 3) did not change the outcome (PPC results, ELPD, Pareto-k, LOOIC, estimated abundance) substantially. 
+When the $\gamma$ parameter was given a distribution (Sensitivity 1), the fit of the model improved, with estimated $\gamma$ to be ... Consequently, this model replaced the original M1a2 model. Subsequent sensitivity analyses on $\gamma$ (Sensitivity 2 and 3) did not change the outcome (PPC results, ELPD, Pareto-k, LOOIC, estimated abundance) substantially.
 
 (2) Alternative prior mean for the shape exponent $\gamma$:
 
 (3) Alternative prior scale for the shape exponent $\gamma$:
 
 (4) Replacing the hierarchical structure on $\text{log}_{Max,y}$ with independent diffuse priors:
-
-
 
 (5) Alternative mean detection probability:
 
@@ -690,7 +688,6 @@ When the $\gamma$ parameter was given a distribution (Sensitivity 1), the fit of
 (7) Shared non-parametric shape deviation from the Richards equation among seasons:
 
 (8) Making the zero-inflation as a function of the mean counts:
-
 
 ```{r posterior-fixed-effects-plots}
 #| echo: false
@@ -1135,7 +1132,6 @@ lm.Durban <- lm(log(Nhat) ~ time,
 GAMs fitted to the estimated abundance between the 2006/2007 and 2025/2026 seasons indicated that all three approaches provided comparable results regarding the general trend (@fig-GAM-fits). Estimated intercepts (the average of abundance estimates) among the new (`r format(coef(gam.2006.Eguchi)["(Intercept)"], scientific = F, big.mark = ",")` $\pm$ `r signif(summary.gam(gam.2006.Eguchi)$se["(Intercept)"], 4)` (SE)), the Laake et al. approach (`r format(coef(gam.2006.Laake)["(Intercept)"], scientific = F, big.mark = ",")` $\pm$ `r signif(summary.gam(gam.2006.Laake)$se["(Intercept)"], 4)` (SE)), and the Durban approach (`r format(coef(gam.2006.Durban)["(Intercept)"], scientific = F, big.mark = ",")` $\pm$ `r signif(summary.gam(gam.2006.Durban)$se["(Intercept)"], 4)` (SE)) were not significantly different. Over the entire timeseries from the 1967/1968 season, the estimated intercepts were similar between the two approaches (Laake: `r format(coef(gam.all.Laake)["(Intercept)"], scientific = F, big.mark = ",")` $\pm$ `r signif(summary.gam(gam.all.Laake)$se["(Intercept)"], 4)` (SE), Eguchi: `r format(coef(gam.all.Eguchi)["(Intercept)"], scientific = F, big.mark = ",")` $\pm$ `r signif(summary.gam(gam.all.Eguchi)$se["(Intercept)"], 4)` (SE)), although the 95% CIs did not overlap.
 
 For general linear models ($\text{log}(\hat{N}) = \text{time} + \epsilon$, $\epsilon \sim N(0, \sigma^2)$) fitted to the point estimates from the 2014/2015 season to the 2025/2026 season revealed a statistically indistinguishable annual rate of decline among the three approaches (Laake: `r signif(lm.Laake$coefficients[2],1)` $\pm$ `r signif(coef(summary(lm.Laake))["time", "Std. Error"], 2)` (SE). Durban: `r signif(lm.Durban$coefficients[2],1)` $\pm$ `r signif(coef(summary(lm.Durban))["time", "Std. Error"], 2)` (SE), Eguchi: `r signif(lm.Eguchi$coefficients[2],1)` $\pm$ `r signif(coef(summary(lm.Eguchi))["time", "Std. Error"], 2)` (SE)).
-
 
 ```{r posterior-Richards-plots}
 #| echo: false
