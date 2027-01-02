@@ -11,11 +11,14 @@ source("Granite_Canyon_Counts_fcns.R")
 source("ppc_richards_hssm.R")
 
 # The following was needed to avoid filling up the hard drive of the laptop:
-RData.dir <- "M://R//Granite_Canyon_Counts//RData//"
+#RData.dir <- "M://R//Granite_Canyon_Counts//RData//"
+RData.dir <- "D://R//Granite_Canyon_Counts//RData//"
 
-models <- c("M1a2_1gamma_NB2_ZI2",
-            "M1a2_1gamma_NB1_ZI2",
-            "M1a2_1gamma_NB2_ZI2_2era")
+
+models <- c("M1a2_2gamma_NB2_ZI2_1era",
+            "M1a2_1gamma_NB1_ZI2_1era",
+            "M1a2_1gamma_NB2_ZI2_2era",
+            "M1a2_1gamma_NB2_ZI1_2era")
             
 # --- Posterior Predictive Simulation Loop ---
 # res$autocorr is the key one. Within-season lag-1 autocorrelation of daily-averaged 
@@ -49,7 +52,7 @@ models <- c("M1a2_1gamma_NB2_ZI2",
 
 ppc.res <- corrected.N <- list()
 for (k in 1:length(models)){
-  stan.file <- paste0("Richards_HSSM_", models[k], "_stan")
+  stan.file <- paste0("Richards_HSSM_mod6_", models[k], "_stan")
   
   #mod <- cmdstan_model(file)
   fit_stan <- readRDS(paste0(RData.dir, stan.file, ".rds"))
@@ -71,9 +74,23 @@ all.pvalues.col <- do.call("cbind",
   as.data.frame() %>%
   mutate(observed = all.pvalues.list[[1]]$observed)
 
+models.df <- data.frame(name = models,
+                        abbr = c("A", "B", "C", "D"))
+
+# Compare Corrected N:
+all.corrected.N <- do.call("cbind",
+                           corrected.N) %>%
+  as.data.frame() %>%
+  set_names(models.df$abbr) %>%
+  mutate(Start.year = stan.info$stan.input$start.years) %>%
+  mutate(dA_B = (B-A)/A,
+         dA_C = (C-A)/A,
+         dA_D = (D-A)/A)
+
 # Following Claude's recommendations:
 # Examining the residual per season for the best model
-idx <- 1
+# The best model is M1a2_1gamma_NB2_ZI2_2era (idx = 3)
+idx <- 3
 ppc.res[[idx]]$plots$resid_season
 ppc.res[[idx]]$setup->ps
 sd <- ps$sd
